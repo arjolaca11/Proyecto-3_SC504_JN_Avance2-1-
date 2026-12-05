@@ -1,12 +1,11 @@
--- muestra lo que imprime DBMS_OUTPUT
+-- activa la salida en pantalla
 SET SERVEROUTPUT ON;
 
--- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
+-- Sesion sin DML paralelo
 ROLLBACK;
 ALTER SESSION DISABLE PARALLEL DML;
 
 -- LIMPIEZA PREVIA: borra restos de una corrida anterior interrumpida
--- (se apaga trg_pedido_bd un momento porque los pedidos de prueba quedan Entregados)
 BEGIN
     EXECUTE IMMEDIATE 'ALTER TRIGGER trg_pedido_bd DISABLE';      -- apaga el trigger de borrado de pedidos
     DELETE FROM pedido WHERE id_usuario IN (SELECT id_usuario FROM usuario WHERE correo LIKE 'trigger.prueba%@ejemplo.com');   -- borra pedidos de prueba

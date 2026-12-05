@@ -3,14 +3,14 @@ SET SERVEROUTPUT ON;
 -- Captura 1: usuario y servicio de la conexion
 SELECT USER AS usuario, SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS servicio, TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI') AS fecha FROM dual;
 
--- Captura 2: cantidad de objetos creados por tipo (esperado: 15 tablas, 13 secuencias, 8 vistas, 22 paquetes, 12 triggers)
+-- Captura 2: cantidad de objetos creados por tipo
 SELECT object_type AS tipo, COUNT(*) AS cantidad
 FROM user_objects
 WHERE object_type IN ('TABLE', 'SEQUENCE', 'VIEW', 'PACKAGE', 'PACKAGE BODY', 'TRIGGER')
 GROUP BY object_type
 ORDER BY object_type;
 
--- Captura 3: estado de compilacion (no debe haber INVALID ni errores)
+-- Captura 3: estado de compilacion
 SELECT object_type AS tipo, status AS estado, COUNT(*) AS cantidad
 FROM user_objects
 WHERE object_type IN ('VIEW', 'PACKAGE', 'PACKAGE BODY', 'TRIGGER')
@@ -35,7 +35,7 @@ UNION ALL SELECT 'detalle_pedido',    COUNT(*) FROM detalle_pedido
 UNION ALL SELECT 'factura',           COUNT(*) FROM factura
 UNION ALL SELECT 'mensaje_contacto',  COUNT(*) FROM mensaje_contacto;
 
--- Captura 5: restricciones declaradas (llaves primarias, foraneas, unicas y check)
+-- Captura 5: restricciones declaradas
 SELECT CASE constraint_type WHEN 'P' THEN 'Llave primaria' WHEN 'R' THEN 'Llave foranea'
                             WHEN 'U' THEN 'Unica' WHEN 'C' THEN 'Check' END AS tipo,
        COUNT(*) AS cantidad
@@ -52,7 +52,7 @@ WHERE p.procedure_name IS NOT NULL
 GROUP BY p.object_name, o.status
 ORDER BY p.object_name;
 
--- Captura 7: detalle de los miembros de cada paquete (procedimientos y funciones)
+-- Captura 7: detalle de los miembros de cada paquete
 SELECT p.object_name AS paquete, p.procedure_name AS miembro,
        CASE WHEN EXISTS (SELECT 1 FROM user_arguments a
                          WHERE a.package_name = p.object_name AND a.object_name = p.procedure_name
@@ -69,10 +69,10 @@ SELECT table_name AS tabla, trigger_name AS disparador, trigger_type AS tipo, tr
 FROM user_triggers
 ORDER BY table_name, trigger_name;
 
--- Captura 10: ejemplo de un reporte con cursor (usuarios con su rol)
+-- Captura 10: ejemplo de un reporte con cursor
 EXEC pkg_reportes_usuarios.sp_reporte_usuarios_roles;
 
--- Captura 11: ejemplo de consulta con expresion regular (correos agrupados por dominio)
+-- Captura 11: ejemplo de consulta con expresion regular
 VARIABLE rc REFCURSOR
 EXEC pkg_consultas_regex.correos_por_dominio(:rc);
 PRINT rc;

@@ -1,7 +1,7 @@
--- muestra lo que imprime DBMS_OUTPUT
+-- activa la salida en pantalla
 SET SERVEROUTPUT ON;
 
--- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
+-- Sesion sin DML paralelo
 ROLLBACK;
 ALTER SESSION DISABLE PARALLEL DML;
 
@@ -86,7 +86,7 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN VARCODE := SQLCODE; VARMSG := SQLERRM;
     END;
     verificar_error('renombrar el rol base ADMIN rechazado', -20103);
-    ROLLBACK TO SAVEPOINT sp_base;                                  -- deshace cualquier cambio accidental
+    ROLLBACK TO SAVEPOINT sp_base;                                  -- revierte
 
     DBMS_OUTPUT.PUT_LINE('=== 4. trg_usuario_bu: fecha de registro y correo ===');
     SELECT fecha_registro INTO VARFECHA1 FROM usuario WHERE id_usuario = VARU1;   -- fecha antes del intento
@@ -118,7 +118,7 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN VARCODE := SQLCODE; VARMSG := SQLERRM;
     END;
     verificar_error('borrar el rol base CLIENTE rechazado', -20106);
-    ROLLBACK TO SAVEPOINT sp_base2;                                 -- deshace cualquier cambio accidental
+    ROLLBACK TO SAVEPOINT sp_base2;                                 -- revierte
     BEGIN                                                           -- borra el rol de prueba (debe pasar)
         DELETE FROM rol WHERE id_rol = VARIDROL;
     EXCEPTION WHEN OTHERS THEN VARCODE := SQLCODE; VARMSG := SQLERRM;
@@ -132,7 +132,7 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN VARCODE := SQLCODE; VARMSG := SQLERRM;
     END;
     verificar_error('quitar ADMIN a la cuenta principal rechazado', -20107);
-    ROLLBACK TO SAVEPOINT sp_base3;                                 -- deshace cualquier cambio accidental
+    ROLLBACK TO SAVEPOINT sp_base3;                                 -- revierte
     INSERT INTO usuario_rol (id_usuario, id_rol) VALUES (VARU1, VARROLCLI);   -- asigna CLIENTE al usuario de prueba
     BEGIN                                                           -- le quita el rol (debe pasar)
         DELETE FROM usuario_rol WHERE id_usuario = VARU1 AND id_rol = VARROLCLI;

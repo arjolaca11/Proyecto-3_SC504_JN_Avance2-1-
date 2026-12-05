@@ -1,10 +1,10 @@
 SET SERVEROUTPUT ON;
 
--- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
+-- Sesion sin DML paralelo
 ROLLBACK;
 ALTER SESSION DISABLE PARALLEL DML;
 
--- Limpieza previa (por si una corrida anterior se interrumpio a la mitad)
+-- Limpieza previa
 DELETE FROM producto_material WHERE id_producto IN (SELECT id_producto FROM producto WHERE nombre_producto LIKE 'ZZ_PRUEBA%');
 DELETE FROM producto_tamano   WHERE id_producto IN (SELECT id_producto FROM producto WHERE nombre_producto LIKE 'ZZ_PRUEBA%');
 DELETE FROM producto  WHERE nombre_producto    LIKE 'ZZ_PRUEBA%';
@@ -399,11 +399,11 @@ BEGIN
 END;
 /
 
--- Vistas (no deben dar error y la de productos debe mostrar al menos los 6 de la semilla)
+-- Vistas
 SELECT id_producto, nombre_producto, precio_base, nombre_categoria FROM v_productos_general ORDER BY id_producto;
 SELECT id_producto, nombre_producto, descripcion_tamano, nombre_material, precio_final FROM v_variantes_producto ORDER BY id_producto, id_tamano, id_material;
 
--- Verificacion final: todas las filas deben ser 0 (no queda nada de la prueba)
+-- Verificacion final: todas las filas deben ser 0
 SELECT 'categoria' AS tabla, COUNT(*) AS restantes FROM categoria WHERE nombre_categoria LIKE 'ZZ_PRUEBA%'
 UNION ALL
 SELECT 'producto', COUNT(*) FROM producto WHERE nombre_producto LIKE 'ZZ_PRUEBA%'

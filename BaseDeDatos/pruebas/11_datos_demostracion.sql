@@ -1,6 +1,6 @@
 SET SERVEROUTPUT ON;
 
--- Opcional: pedidos de ejemplo creados con los procedimientos de Compra (correr despues de las pruebas 08, 09 y 10)
+-- Opcional: pedidos de ejemplo creados con los procedimientos de Compra
 DECLARE
     VARU1          NUMBER;
     VARU2          NUMBER;
@@ -38,7 +38,7 @@ BEGIN
     VARE_ENT    := pkg_funciones_compra.fn_estado_id('Entregado');
     VARE_CANC   := pkg_funciones_compra.fn_estado_id('Cancelado');
 
-    -- Pedido 1 (cliente1): cuadro y copa, recorre todo el flujo hasta Entregado
+    -- Pedido 1
     pkg_pedido.sp_insertar_pedido(VARU1, VARDIR1, VARP);
     pkg_detalle_pedido.sp_agregar_detalle(VARP, 1, 1, 1, 2, 'Feliz aniversario Ana', VARL);
     pkg_detalle_pedido.sp_agregar_detalle(VARP, 5, 1, 3, 2, 'Luis y Sofia', VARL);
@@ -56,7 +56,7 @@ BEGIN
     pkg_pedido.sp_insertar_pedido(VARU2, VARDIR2, VARP);
     pkg_detalle_pedido.sp_agregar_detalle(VARP, 6, 2, 1, 1, 'Carlos y Elena 2026', VARL);
 
-    -- Pedido 4 (cliente2): caja de recuerdos, Pagado y luego Cancelado
+    -- Pedido 4
     pkg_pedido.sp_insertar_pedido(VARU2, VARDIR2, VARP);
     pkg_detalle_pedido.sp_agregar_detalle(VARP, 2, 1, 1, 1, NULL, VARL);
     pkg_pedido.sp_cambiar_estado_pedido(VARP, VARE_PAGADO, VARFACT);

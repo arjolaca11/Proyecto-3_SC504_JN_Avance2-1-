@@ -1,10 +1,10 @@
 SET SERVEROUTPUT ON;
 
--- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
+-- Sesion sin DML paralelo
 ROLLBACK;
 ALTER SESSION DISABLE PARALLEL DML;
 
--- Limpieza previa (por si una corrida anterior se interrumpio a la mitad)
+-- Limpieza previa
 DELETE FROM factura WHERE id_pedido IN (
     SELECT pe.id_pedido FROM pedido pe JOIN direccion_envio d ON d.id_direccion = pe.id_direccion
      WHERE d.senas_exactas LIKE 'ZZ_PRUEBA%');
@@ -529,7 +529,7 @@ END;
 SELECT * FROM v_pedidos_resumen ORDER BY id_pedido;
 SELECT * FROM v_detalle_pedido_completo ORDER BY id_detalle;
 
--- Verificacion final: todas las filas deben ser 0 (no queda nada de la prueba)
+-- Verificacion final: todas las filas deben ser 0
 SELECT 'direccion_envio' AS tabla, COUNT(*) AS restantes FROM direccion_envio WHERE senas_exactas LIKE 'ZZ_PRUEBA%'
 UNION ALL
 SELECT 'detalle_pedido', COUNT(*) FROM detalle_pedido WHERE texto_personalizado LIKE 'ZZ_PRUEBA%'

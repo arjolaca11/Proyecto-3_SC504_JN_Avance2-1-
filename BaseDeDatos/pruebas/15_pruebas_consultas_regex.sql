@@ -1,7 +1,7 @@
--- muestra lo que imprime DBMS_OUTPUT
+-- activa la salida en pantalla
 SET SERVEROUTPUT ON;
 
--- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
+-- Sesion sin DML paralelo
 ROLLBACK;
 ALTER SESSION DISABLE PARALLEL DML;
 
@@ -45,7 +45,7 @@ DECLARE
         END IF;
     END;
 BEGIN
-    -- ---------- Datos de prueba ----------
+    -- Datos de prueba
     SELECT MIN(id_categoria) INTO VARCAT FROM categoria;            -- usa cualquier categoria que ya exista
     INSERT INTO usuario (id_usuario, nombre, correo, contrasena) VALUES (seq_usuario.NEXTVAL, 'Regex Uno',  'trigger.regex1@gmail.com', 'x') RETURNING id_usuario INTO VARU1;   -- usuario gmail
     INSERT INTO usuario (id_usuario, nombre, correo, contrasena) VALUES (seq_usuario.NEXTVAL, 'Regex Dos',  'trigger.regex2@gmail.com', 'x');   -- otro usuario gmail
@@ -57,7 +57,7 @@ BEGIN
     INSERT INTO producto (id_producto, id_categoria, nombre_producto, descripcion, precio_base)   -- producto que cumple el patron de busqueda
         VALUES (seq_producto.NEXTVAL, VARCAT, 'ZZ_REGEX Cuadro de prueba', 'Producto temporal', 10);
 
-    -- ---------- Consulta 1: correos_por_dominio ----------
+    -- Consulta 1: correos_por_dominio
     DBMS_OUTPUT.PUT_LINE('=== 1. pkg_consultas_regex.correos_por_dominio ===');
     pkg_consultas_regex.correos_por_dominio(VARCURSOR);             -- llama al procedimiento
     LOOP                                                            -- recorre el cursor fila por fila
@@ -71,7 +71,7 @@ BEGIN
     verificar('gmail.com tiene al menos 2 usuarios (' || VARGMAIL || ')', VARGMAIL >= 2);
     verificar('ucr.ac.cr tiene al menos 1 usuario (' || VARUCR || ')', VARUCR >= 1);
 
-    -- ---------- Consulta 2: buscar_productos ----------
+    -- Consulta 2: buscar_productos
     DBMS_OUTPUT.PUT_LINE('=== 2. pkg_consultas_regex.buscar_productos ===');
     VARFILAS := 0;                                                  -- reinicia el contador
     pkg_consultas_regex.buscar_productos('^ZZ_REGEX (cuadro|copa)', VARCURSOR);   -- patron: empieza con ZZ_REGEX y luego cuadro o copa
@@ -89,7 +89,7 @@ BEGIN
     END;
     verificar('patron NULL rechazado con ORA' || VARCODE, VARCODE = -20005);
 
-    -- ---------- Consulta 3: codigos_postales_invalidos ----------
+    -- Consulta 3: codigos_postales_invalidos
     DBMS_OUTPUT.PUT_LINE('=== 3. pkg_consultas_regex.codigos_postales_invalidos ===');
     pkg_consultas_regex.codigos_postales_invalidos(VARCURSOR);      -- llama al procedimiento
     LOOP                                                            -- recorre el cursor fila por fila
@@ -101,7 +101,7 @@ BEGIN
     CLOSE VARCURSOR;                                                -- cierra el cursor
     verificar('se detecto el codigo postal 12AB', VARPOSTAL);
 
-    -- ---------- Consulta 4: mensajes_con_telefono ----------
+    -- Consulta 4: mensajes_con_telefono
     DBMS_OUTPUT.PUT_LINE('=== 4. pkg_consultas_regex.mensajes_con_telefono ===');
     pkg_consultas_regex.mensajes_con_telefono(VARCURSOR);           -- llama al procedimiento
     LOOP                                                            -- recorre el cursor fila por fila
@@ -113,12 +113,12 @@ BEGIN
     CLOSE VARCURSOR;                                                -- cierra el cursor
     verificar('se extrajo el telefono 8888-1234', VARTELEF);
 
-    -- ---------- Funcion: limpiar_espacios ----------
+    -- Funcion: limpiar_espacios
     DBMS_OUTPUT.PUT_LINE('=== 5. pkg_consultas_regex.limpiar_espacios ===');
     VARTEXTO := pkg_consultas_regex.limpiar_espacios('  Hola    mundo   desde   Oracle  ');   -- texto con espacios de sobra
     verificar('resultado: [' || VARTEXTO || ']', VARTEXTO = 'Hola mundo desde Oracle');
 
-    -- ---------- Limpieza ----------
+    -- Limpieza
     DBMS_OUTPUT.PUT_LINE('=== 6. LIMPIEZA ===');
     DELETE FROM direccion_envio WHERE senas_exactas LIKE 'ZZ_REGEX%';   -- borra la direccion de prueba
     DELETE FROM mensaje_contacto WHERE asunto = 'ZZ_REGEX';             -- borra el mensaje de prueba

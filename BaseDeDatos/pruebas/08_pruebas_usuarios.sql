@@ -1,6 +1,6 @@
 SET SERVEROUTPUT ON;
 
--- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
+-- Sesion sin DML paralelo
 ROLLBACK;
 ALTER SESSION DISABLE PARALLEL DML;
 
@@ -17,7 +17,7 @@ DELETE FROM rol WHERE nombre_rol LIKE 'ROL_PRUEBA%';
 DELETE FROM mensaje_contacto WHERE correo_remitente = 'visitante@ejemplo.com';
 COMMIT;
 
--- PRUEBA 1: ROL (insertar, actualizar, obtener, listar, eliminar)
+-- PRUEBA 1: ROL
 DECLARE
     VARIDROL     rol.id_rol%TYPE;
     VARNOMBRE    rol.nombre_rol%TYPE;
@@ -54,7 +54,7 @@ BEGIN
 END;
 /
 
--- PRUEBA 2: USUARIO (insertar, actualizar, contrasena, obtener, listar, funciones, eliminar)
+-- PRUEBA 2: USUARIO
 DECLARE
     VARIDUSUARIO usuario.id_usuario%TYPE;
     VARIDOUT     usuario.id_usuario%TYPE;
@@ -122,7 +122,7 @@ BEGIN
 END;
 /
 
--- PRUEBA 3: USUARIO_ROL (asignar, listar, cambiar, quitar, funcion)
+-- PRUEBA 3: USUARIO_ROL
 DECLARE
     VARIDUSUARIO usuario.id_usuario%TYPE;
     VARIDROL     rol.id_rol%TYPE;
@@ -180,7 +180,7 @@ BEGIN
 END;
 /
 
--- PRUEBA 4: DIRECCION_ENVIO (insertar, actualizar, obtener, listar, funciones, eliminar)
+-- PRUEBA 4: DIRECCION_ENVIO
 DECLARE
     VARIDUSUARIO usuario.id_usuario%TYPE;
     VARIDDIR     direccion_envio.id_direccion%TYPE;
@@ -263,7 +263,7 @@ BEGIN
 END;
 /
 
--- PRUEBA 5: FACTURA (generar, insertar, actualizar, obtener, listar, IVA); pedido de apoyo con SQL directo
+-- PRUEBA 5: FACTURA
 DECLARE
     VARIDUSUARIO usuario.id_usuario%TYPE;
     VARIDDIR     direccion_envio.id_direccion%TYPE;
@@ -364,7 +364,7 @@ BEGIN
 END;
 /
 
--- PRUEBA 6: MENSAJE_CONTACTO (insertar, actualizar, obtener, listar, eliminar)
+-- PRUEBA 6: MENSAJE_CONTACTO
 DECLARE
     VARIDMSJ  mensaje_contacto.id_mensaje%TYPE;
     VARNOMBRE mensaje_contacto.nombre_remitente%TYPE;
@@ -427,7 +427,7 @@ SELECT * FROM v_direcciones_usuario;
 SELECT * FROM v_facturas_detalle;
 SELECT * FROM v_mensajes_contacto;
 
--- FIN: estas consultas deben devolver 0 (las pruebas se limpiaron solas)
+-- FIN: estas consultas deben devolver 0
 SELECT COUNT(*) AS usuarios_de_prueba FROM usuario WHERE correo LIKE 'prueba%@ejemplo.com';
 SELECT COUNT(*) AS roles_de_prueba    FROM rol WHERE nombre_rol LIKE 'ROL_PRUEBA%';
 SELECT COUNT(*) AS mensajes_de_prueba FROM mensaje_contacto WHERE correo_remitente = 'visitante@ejemplo.com';

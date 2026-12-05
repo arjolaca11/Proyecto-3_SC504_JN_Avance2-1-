@@ -1,7 +1,6 @@
--- Borra todo lo del proyecto (paquetes, vistas, tablas con sus triggers, y secuencias); solo para reinstalar desde cero
--- Los datos se pierden. Los errores "no existe" al correrlo dos veces son normales.
+-- Borra todo lo del proyecto
 
--- Paquetes (cada DROP PACKAGE borra la especificacion y el cuerpo)
+-- Paquetes
 BEGIN                                                  -- recorre los paquetes del esquema
     FOR r IN (SELECT object_name FROM user_objects WHERE object_type = 'PACKAGE') LOOP   -- uno por uno
         EXECUTE IMMEDIATE 'DROP PACKAGE ' || r.object_name;                              -- lo borra
@@ -17,7 +16,7 @@ BEGIN                                                  -- recorre las vistas del
 END;
 /
 
--- Tablas (de las que dependen de otras a las independientes; los triggers se borran junto con su tabla)
+-- Tablas
 DROP TABLE mensaje_contacto ;
 DROP TABLE factura          ;
 DROP TABLE detalle_pedido   ;

@@ -1,26 +1,17 @@
--- ============================================================================
 -- SC-504 Lenguajes de Base de Datos - Proyecto integrador - Grupo 3 - ENTREGA FINAL
--- SC504_ClavesDemo.sql: contrasenas de demostracion para iniciar sesion en la aplicacion web
--- Requiere: SC504_EntregaFinal.sql ya ejecutado (usa pkg_usuario).
--- Las contrasenas semilla del script principal estan en texto plano; la aplicacion usa BCrypt,
--- por eso este script las reemplaza por hashes BCrypt. Contrasena de demostracion de los 3 usuarios: Demo2026!
--- Como ejecutarlo: conectado como PROYECTO_SC504 en SQL Developer, Run Script (F5).
--- No crea objetos: solo llama procedimientos del paquete pkg_usuario.
--- ============================================================================
--- evita que SQL Developer interprete el simbolo $ de los hashes como variable
 SET DEFINE OFF
--- activa la salida de DBMS_OUTPUT para ver los mensajes
+-- activa la salida en pantalla
 SET SERVEROUTPUT ON
 
 DECLARE                                             -- inicia el bloque anonimo
     -- Procedimiento local: busca al usuario por correo y le asigna el hash indicado
-    PROCEDURE asignar_clave (                       -- declara el procedimiento local
+    PROCEDURE asignar_clave (                       -- declara local
         p_correo IN usuario.correo%TYPE,            -- correo del usuario a actualizar
         p_hash   IN usuario.contrasena%TYPE         -- hash BCrypt que se guardara como contrasena
     ) IS                                            -- inicio de la parte declarativa del procedimiento local
         var_id_usuario usuario.id_usuario%TYPE;     -- id del usuario encontrado
-        var_nombre     usuario.nombre%TYPE;         -- nombre del usuario encontrado (no se usa, pero el procedimiento lo devuelve)
-        var_contrasena usuario.contrasena%TYPE;     -- contrasena actual (no se usa, pero el procedimiento la devuelve)
+        var_nombre     usuario.nombre%TYPE;         -- nombre del usuario encontrado
+        var_contrasena usuario.contrasena%TYPE;     -- contrasena actual
     BEGIN                                           -- inicio del cuerpo del procedimiento local
         pkg_usuario.sp_usuario_obtener_correo(p_correo, var_id_usuario, var_nombre, var_contrasena);   -- busca al usuario por su correo
 
