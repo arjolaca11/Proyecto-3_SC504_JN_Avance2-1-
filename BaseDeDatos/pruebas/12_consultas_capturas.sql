@@ -65,7 +65,7 @@ ORDER BY p.object_name, p.procedure_name;
 SELECT object_name AS vista, status AS estado FROM user_objects WHERE object_type = 'VIEW' ORDER BY object_name;
 
 -- Captura 9: triggers por tabla, evento y momento
-SELECT table_name AS tabla, trigger_name AS trigger, trigger_type AS tipo, triggering_event AS evento, status AS estado
+SELECT table_name AS tabla, trigger_name AS disparador, trigger_type AS tipo, triggering_event AS evento, status AS estado
 FROM user_triggers
 ORDER BY table_name, trigger_name;
 

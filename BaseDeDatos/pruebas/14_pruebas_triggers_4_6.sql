@@ -1,4 +1,5 @@
-SET SERVEROUTPUT ON;                                -- muestra lo que imprime DBMS_OUTPUT
+-- muestra lo que imprime DBMS_OUTPUT
+SET SERVEROUTPUT ON;
 
 -- Sesion sin DML paralelo (evita ORA-12860 en la conexion _high); el ROLLBACK evita ORA-12841
 ROLLBACK;

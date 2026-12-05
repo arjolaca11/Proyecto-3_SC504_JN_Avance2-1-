@@ -7,8 +7,10 @@
 -- Como ejecutarlo: conectado como PROYECTO_SC504 en SQL Developer, Run Script (F5).
 -- No crea objetos: solo llama procedimientos del paquete pkg_usuario.
 -- ============================================================================
-SET DEFINE OFF                                      -- evita que SQL Developer interprete el simbolo $ de los hashes como variable
-SET SERVEROUTPUT ON                                 -- activa la salida de DBMS_OUTPUT para ver los mensajes
+-- evita que SQL Developer interprete el simbolo $ de los hashes como variable
+SET DEFINE OFF
+-- activa la salida de DBMS_OUTPUT para ver los mensajes
+SET SERVEROUTPUT ON
 
 DECLARE                                             -- inicia el bloque anonimo
     -- Procedimiento local: busca al usuario por correo y le asigna el hash indicado

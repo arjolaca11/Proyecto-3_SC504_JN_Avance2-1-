@@ -9,7 +9,8 @@
 -- Codigos de los triggers: -20101 a -20107 (tablas 1 a 3) y -20111 a -20118 (tablas 4 a 6).
 -- ====================================================================================================
 
-SET SERVEROUTPUT ON;  -- muestra en pantalla lo que imprime DBMS_OUTPUT
+-- muestra en pantalla lo que imprime DBMS_OUTPUT
+SET SERVEROUTPUT ON;
 
 -- ====================================================================================================
 -- PARTE 1. SECUENCIAS Y TABLAS
