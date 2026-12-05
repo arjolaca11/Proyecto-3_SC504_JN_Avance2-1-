@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body>
+    <header th:replace="~{general/fragmentos :: header}"></header>
+
+    <div class="container my-4">
+        <h3 class="categoria-titulo mb-4">Mi Carrito</h3>
+
+        <div th:if="${#lists.isEmpty(items)}" class="alert alert-custom">
+            Su carrito está vacío. <a th:href="@{/catalogo}" class="alert-link-custom">Explore el catálogo</a> para agregar productos.
+        </div>
+
+        <div th:if="${not #lists.isEmpty(items)}" class="row g-4">
+            <div class="col-lg-8">
+                <div class="card producto-card mb-3 w-100" th:each="item, iter : ${items}">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <img th:src="@{${item.imagenProducto != null ? item.imagenProducto : '/img/sin%20imagen.jpg'}}" alt="Imagen producto"
+                                 class="img-carrito rounded shadow-sm me-3"/>
+                            <div>
+                                <h5 class="card-title" th:text="${item.nombreProducto}"></h5>
+                                <p class="mb-1" th:if="${item.textoPersonalizado != null and !#strings.isEmpty(item.textoPersonalizado)}">
+                                    <strong>Texto personalizado:</strong> <span th:text="${item.textoPersonalizado}"></span>
+                                </p>
+                                <p class="mb-1" th:if="${item.tamanoSeleccionado != null}">
+                                    <strong>Tamaño:</strong> <span th:text="${item.tamanoSeleccionado}"></span>
+                                </p>
+                                <p class="mb-1" th:if="${item.materialSeleccionado != null}">
+                                    <strong>Material:</strong> <span th:text="${item.materialSeleccionado}"></span>
+                                </p>
+                                <p class="mb-1" th:if="${item.especificaciones != null and !#strings.isEmpty(item.especificaciones)}">
+                                    <strong>Especificaciones:</strong> <span th:text="${item.especificaciones}"></span>
+                                </p>
+                                <p class="fw-bold mb-0"
+                                   th:text="${'₡' + #numbers.formatDecimal(item.precioUnitario, 1, 'COMMA', 0, 'POINT')}">
+                                    ₡0
+                                </p>
+                            </div>
+                        </div>
+                        <form th:action="@{/carrito/eliminar/{indice}(indice=${iter.index})}" method="post">
+                            <button type="submit" class="btn btn-custom">
+                                <i class="fa-solid fa-trash"></i> Eliminar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card producto-card w-100">
+                    <div class="card-body">
+                        <h5 class="card-title categoria-titulo">Resumen de compra</h5>
+
+                        <div th:unless="${compraActivo}" class="alert alert-info"
+                             th:text="#{modulo.pendiente.texto('Compra')}"></div>
+
+                        <form th:action="@{/carrito/confirmar}" method="post" id="formConfirmar">
+                            <div class="d-flex justify-content-between">
+                                <span>Subtotal</span>
+                                <span id="subtotalTexto"
+                                      th:text="${'₡' + #numbers.formatDecimal(subtotal, 1, 'COMMA', 0, 'POINT')}"
+                                      th:attr="data-subtotal=${subtotal}">₡0</span>
+                            </div>
+                            <small class="text-muted">Al pagar, la factura agrega el 13% de IVA.</small>
+
+                            <div class="my-3" sec:authorize="isAuthenticated()">
+                                <label for="direccionId" class="form-label">Dirección de entrega</label>
+                                <select class="form-select" id="direccionId" name="direccionId" required
+                                        th:disabled="${#lists.isEmpty(direcciones)}">
+                                    <option th:each="d : ${direcciones}" th:value="${d.idDireccion}"
+                                            th:text="${d.provincia + ', ' + d.canton + ', ' + d.distrito}"></option>
+                                </select>
+                                <div th:if="${#lists.isEmpty(direcciones)}" class="small mt-2">
+                                    Para comprar necesita una dirección.
+                                    <a th:href="@{/perfil/direcciones/nueva}" class="alert-link-custom">Agregar dirección</a>
+                                </div>
+                            </div>
+                            <hr/>
+                            <div class="d-flex justify-content-between fs-5 fw-bold">
+                                <span>Total</span>
+                                <span id="totalTexto">
+                                    <span th:text="${'₡' + #numbers.formatDecimal(subtotal, 1, 'COMMA', 0, 'POINT')}">₡0</span>
+                                </span>
+                            </div>
+
+                            <button type="submit" class="btn btn-custom w-100 mt-3" sec:authorize="isAuthenticated()"
+                                    th:disabled="${#lists.isEmpty(direcciones)}">Comprar</button>
+                            <a th:href="@{/login}" class="btn btn-custom w-100 mt-3" sec:authorize="!isAuthenticated()">
+                                Inicie sesión para comprar
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación de compra (HU-15) -->
+    <div th:if="${pedidoConfirmado != null}" class="modal fade" id="modalConfirmacion" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">¡Compra confirmada!</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Su pedido <strong th:text="'#' + ${pedidoConfirmado.id}"></strong> fue registrado con éxito.</p>
+                    <p class="mb-1">Subtotal:
+                        <span th:text="${'₡' + #numbers.formatDecimal(pedidoConfirmado.subtotal, 1, 'COMMA', 0, 'POINT')}"></span>
+                    </p>
+                    <p class="mb-1">Entrega en: <span th:text="${pedidoConfirmado.direccion}"></span></p>
+                    <p class="fw-bold">Total pagado:
+                        <span th:text="${'₡' + #numbers.formatDecimal(pedidoConfirmado.total, 1, 'COMMA', 0, 'POINT')}"></span>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <a th:href="@{/catalogo}" class="btn btn-custom">Seguir comprando</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    <script th:if="${pedidoConfirmado != null}">
+        document.addEventListener('DOMContentLoaded', function () {
+            new bootstrap.Modal(document.getElementById('modalConfirmacion')).show();
+        });
+    </script>
+</body>
+</html>

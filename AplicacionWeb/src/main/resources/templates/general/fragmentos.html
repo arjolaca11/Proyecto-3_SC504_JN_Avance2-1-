@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+    <!-- Fragmento head -->
+    <head th:fragment="head">
+        <meta charset="UTF-8"/>
+        <title>Hey Artcraft</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap"
+              rel="stylesheet"/>
+
+        <link rel="stylesheet"
+              th:href="@{/webjars/bootstrap/5.3.7/css/bootstrap.min.css}"/>
+        <link rel="stylesheet"
+              th:href="@{/webjars/font-awesome/7.0.0/css/all.css}"/>
+        <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+
+        <script th:src="@{/webjars/jquery/3.7.1/jquery.min.js}"></script>
+        <script th:src="@{/webjars/popper.js/2.11.7/umd/popper.min.js}"></script>
+        <script th:src="@{/webjars/bootstrap/5.3.7/js/bootstrap.min.js}"></script>
+    </head>
+
+    <body>
+
+        <!-- Barra de navegación: HU-04 y HU-05 -->
+        <header class="wrapper header" th:fragment="header">
+            <div class="overlay">
+                <nav class="navbar navbar-expand-lg navbar-dark"
+                     aria-label="Navegación principal">
+                    <div class="container-fluid">
+
+                        <!-- Logo -->
+                        <a class="navbar-brand"
+                           th:href="@{/}"
+                           aria-label="Ir al inicio de Hey Artcraft">
+
+                            <img th:src="@{/img/logoblanco.png}"
+                                 alt="Logo de Hey Artcraft"
+                                 class="logo-img"/>
+                        </a>
+
+                        <!-- Botón para dispositivos móviles -->
+                        <button class="navbar-toggler"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#menuPrincipal"
+                                aria-controls="menuPrincipal"
+                                aria-expanded="false"
+                                aria-label="Mostrar u ocultar navegación">
+
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+
+                        <!-- Opciones de navegación -->
+                        <div class="collapse navbar-collapse"
+                             id="menuPrincipal">
+                            <ul class="navbar-nav ms-auto align-items-lg-center">
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       th:href="@{/}">
+                                        [[#{plantilla.inicio}]]
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       th:href="@{/catalogo}">
+                                        [[#{plantilla.catalogo}]]
+                                    </a>
+                                </li>
+                                
+                                <!-- Redirección a WhatsApp -->
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       target="_blank"
+                                       rel="noopener"
+                                       href="https://wa.me/50686986239?text=Hola%2C%20quiero%20informaci%C3%B3n%20para%20personalizar%20un%20producto">
+
+                                        [[#{plantilla.personalizar}]]
+                                    </a>
+                                </li>
+                                
+                                <li class="nav-item">
+                                    <a class="nav-link" th:href="@{/contacto}">
+                                        [[#{plantilla.contacto}]]
+                                    </a>
+                                </li>
+
+                                <!-- Carrito -->
+                                <li class="nav-item">
+                                    <a class="nav-link position-relative"
+                                       th:href="@{/carrito}">
+
+                                        <i class="fa-solid fa-cart-shopping"
+                                           aria-hidden="true"></i>
+
+                                        [[#{plantilla.carrito}]]
+
+                                        <span th:if="${carritoCount != null and carritoCount > 0}"
+                                              th:text="${carritoCount}"
+                                              class="badge rounded-pill bg-danger carrito-badge">
+                                        </span>
+                                    </a>
+                                </li>
+                                
+                                <!-- Catalogo administrativo: solo para el rol ADMIN -->
+                                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                                    <a class="nav-link" th:href="@{/catalogo/listado}">
+                                        <i class="fa-solid fa-screwdriver-wrench"
+                                           aria-hidden="true"></i>
+                                        [[#{plantilla.admin}]]
+                                    </a>
+                                </li>
+
+                                <!-- Gestión de pedidos (Módulo 10 y 11): solo para el rol ADMIN -->
+                                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                                    <a class="nav-link" th:href="@{/pedidos/admin}">
+                                        <i class="fa-solid fa-clipboard-list"
+                                           aria-hidden="true"></i>
+                                        [[#{plantilla.pedidosAdmin}]]
+                                    </a>
+                                </li>
+
+                                <!-- HU-16: visitante sin sesion iniciada -->
+                                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                                    <a class="nav-link" th:href="@{/login}">
+                                        <i class="fa-solid fa-circle-user"
+                                           aria-hidden="true"></i>
+                                        [[#{plantilla.iniciarSesion}]]
+                                    </a>
+                                </li>
+
+                                <!-- HU-16 y HU-20: menu del cliente autenticado -->
+                                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                                    <a class="nav-link dropdown-toggle"
+                                       href="#"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false"
+                                       th:attr="aria-label=#{plantilla.perfil}">
+
+                                        <i class="fa-solid fa-circle-user"
+                                           aria-hidden="true"></i>
+                                        <span sec:authentication="name">usuario</span>
+                                    </a>
+
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/perfil}">
+                                                <i class="fa-solid fa-id-card"></i>
+                                                [[#{perfil.titulo}]]
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/perfil/password}">
+                                                <i class="fa-solid fa-key"></i>
+                                                [[#{perfil.cambiarPassword}]]
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/perfil/pedidos}">
+                                                <i class="fa-solid fa-receipt"></i>
+                                                [[#{perfil.historial}]]
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/perfil/direcciones}">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                                [[#{perfil.direcciones}]]
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" th:href="@{/perfil/facturas}">
+                                                <i class="fa-solid fa-file-invoice"></i>
+                                                [[#{perfil.facturas}]]
+                                            </a>
+                                        </li>
+                                        <li sec:authorize="hasRole('ADMIN')"><hr class="dropdown-divider"/></li>
+                                        <li sec:authorize="hasRole('ADMIN')">
+                                            <a class="dropdown-item" th:href="@{/admin/usuarios}">
+                                                <i class="fa-solid fa-users"></i>
+                                                [[#{admin.usuarios}]]
+                                            </a>
+                                        </li>
+                                        <li sec:authorize="hasRole('ADMIN')">
+                                            <a class="dropdown-item" th:href="@{/admin/mensajes}">
+                                                <i class="fa-solid fa-envelope"></i>
+                                                [[#{admin.mensajes}]]
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"/></li>
+                                        <li>
+                                            <form th:action="@{/logout}" method="post" class="px-3 pt-1">
+                                                <button type="submit" class="btn btn-custom">
+                                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                                    [[#{perfil.cerrarSesion}]]
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Fragmento footer -->
+        <footer class="wrapper footer" th:fragment="footer">
+            <div class="background"></div>
+            <div class="overlay text-white text-center">
+                <div class="container-fluid d-flex justify-content-between align-items-center">
+                    <a class="navbar-brand" th:href="@{/}">
+                        <img th:src="@{/img/logoblanco.png}"
+                             alt="Logo de Hey Artcraft"
+                             class="logo-img"/>
+                    </a>
+                    <h3 class="lead text-center flex-grow-1 mb-0">
+                        [[#{plantilla.derechos}]] &COPY;
+                    </h3>
+                    <div class="social-icons ms-auto" style="font-size: 1.5rem;">
+                        <a href="https://www.instagram.com/hey_artcrafts/"
+                           target="_blank"
+                           rel="noopener"
+                           style="color:#fff; text-decoration:none;">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://api.whatsapp.com/send/?phone=50686986239&amp;text&amp;type=phone_number&amp;app_absent=0"
+                           target="_blank"
+                           rel="noopener"
+                           style="color:#fff; text-decoration:none;">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                        <a href="https://www.facebook.com/HeyArtcrafts/"
+                           target="_blank"
+                           rel="noopener"
+                           style="color:#fff; text-decoration:none;">
+                           <i class="fa-brands fa-facebook"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@hey_artcrafts"
+                           target="_blank"
+                           rel="noopener"
+                           style="color:#fff; text-decoration:none;">
+                           <i class="fa-brands fa-tiktok"></i>
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Mensajes emergentes -->
+        <section th:fragment="mostrarToast">
+            <div aria-live="polite"
+                 aria-atomic="true"
+                 class="position-fixed top-50 start-50 translate-middle"
+                 style="z-index: 1080;">
+
+                <div th:if="${error}"
+                     class="toast show bg-dark text-light border border-danger">
+
+                    <div class="toast-header bg-secondary text-light">
+                        <i class="fa-solid fa-bomb"></i>
+                        <strong class="me-auto">Error</strong>
+                    </div>
+
+                    <div class="toast-body">
+                        <p th:text="${error}"></p>
+
+                        <div class="mt-2 pt-2 border-top text-center">
+                            <button type="button"
+                                    class="btn btn-outline-light btn-sm"
+                                    data-bs-dismiss="toast">
+                                [[#{accion.cerrar}]]
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${todoOk}"
+                     class="toast show bg-dark text-light border border-success">
+
+                    <div class="toast-header bg-secondary text-light">
+                        <i class="fa-solid fa-square-check"></i>
+                        <strong class="me-auto">OK</strong>
+                    </div>
+
+                    <div class="toast-body">
+                        <p th:text="${todoOk}"></p>
+
+                        <div class="mt-2 pt-2 border-top text-center">
+                            <button type="button"
+                                    class="btn btn-outline-light btn-sm"
+                                    data-bs-dismiss="toast">
+                                [[#{accion.cerrar}]]
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

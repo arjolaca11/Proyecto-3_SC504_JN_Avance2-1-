@@ -1,0 +1,46 @@
+SC-504 Lenguajes de Base de Datos - Proyecto integrador - Grupo 3 - ENTREGA FINAL
+Tienda de regalos personalizados (Oracle Autonomous Database, esquema PROYECTO_SC504)
+
+COMO EJECUTAR
+Conectarse como PROYECTO_SC504 en SQL Developer y correr los archivos con Run Script (F5).
+
+INSTALACION (un solo archivo)
+  SC504_EntregaFinal.sql   Requiere: esquema vacio. Crea, en este orden y todo comentado linea por linea:
+     Parte 1  13 secuencias y 15 tablas (PK, FK, UNIQUE y CHECK)
+     Parte 2  datos iniciales (roles, estados, catalogo base, usuarios y direcciones de ejemplo)
+     Parte 3  8 vistas
+     Parte 4  21 paquetes con 86 procedimientos y 14 funciones: un paquete CRUD por tabla
+              (pkg_rol, pkg_usuario, pkg_usuario_rol, pkg_direccion_envio, pkg_factura, pkg_mensaje_contacto,
+               pkg_categoria, pkg_producto, pkg_tamano, pkg_material, pkg_producto_tamano, pkg_producto_material,
+               pkg_estado_pedido, pkg_pedido, pkg_detalle_pedido), 3 paquetes de funciones (pkg_funciones_*)
+              y 3 paquetes de reportes con cursor (pkg_reportes_*)
+     Parte 5  6 triggers de las tablas 1 a 3 (rol, usuario, usuario_rol)
+     Parte 6  6 triggers de las tablas 4 a 6 (direccion_envio, estado_pedido, pedido)
+     Parte 7  paquete pkg_consultas_regex (4 consultas con expresiones regulares y 1 funcion)
+
+CLAVES PARA LA APLICACION WEB (despues de la instalacion)
+  SC504_ClavesDemo.sql   Reemplaza las claves semilla por hashes BCrypt (clave de demostracion: Demo2026!)
+                         para poder iniciar sesion con admin@ejemplo.com, cliente1@ejemplo.com y cliente2@ejemplo.com.
+
+PRUEBAS (carpeta pruebas; requieren la instalacion completa; correr en orden)
+  08_pruebas_usuarios.sql        modulo usuarios (deja la base como estaba)
+  09_pruebas_catalogo.sql        modulo catalogo (deja la base como estaba)
+  10_pruebas_compra.sql          modulo compra (deja la base como estaba)
+  13_pruebas_triggers_1_3.sql    triggers de rol, usuario y usuario_rol
+  14_pruebas_triggers_4_6.sql    triggers de direccion_envio, estado_pedido y pedido
+  15_pruebas_consultas_regex.sql paquete pkg_consultas_regex
+  11_datos_demostracion.sql      crea 4 pedidos de ejemplo (correr al final)
+  12_consultas_capturas.sql      consultas para las capturas del documento
+Cada prueba imprime [OK] o [FALLO] y termina con una linea "...COMPLETADAS SIN FALLOS" si todo paso.
+
+UTILIDADES
+  utilidades/99_limpiar_esquema.sql  borra paquetes, vistas, tablas (con sus triggers) y secuencias. Solo para reinstalar; elimina los datos.
+
+REGLA DE ARQUITECTURA
+La logica de negocio vive en la base de datos. La aplicacion web solo llama a paquetes (SimpleJdbcCall con el nombre calificado paquete.procedimiento);
+no ejecuta SELECT, INSERT, UPDATE ni DELETE.
+
+CODIGOS DE ERROR
+  Paquetes (los lee la app): -20001 duplicado | -20002 no existe | -20003 tiene registros dependientes | -20004 padre inexistente
+                             -20005 parametros invalidos | -20006 regla de negocio no cumplida | -20999 error inesperado
+  Triggers tablas 1-3: -20101 a -20107 | Triggers tablas 4-6: -20111 a -20118
